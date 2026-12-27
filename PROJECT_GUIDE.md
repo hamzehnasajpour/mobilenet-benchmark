@@ -103,8 +103,8 @@ dependencies and paths. It requires internet access for missing downloads.
 Incomplete pre-existing dependency or dataset directories may require manual
 inspection. The scripts do not download the ONNX model.
 
-The Linux script copies the model from the following board location if it is
-missing in the project and the board copy exists:
+The Linux script copies the ONNX model and, when present, the matching NBG
+model from the following board model directory if they are missing in the project:
 
 ```text
 /usr/local/x-linux-ai/object-detection/models/coco_ssd_mobilenet/ssd_mobilenet_v2_fpnlite_10_256_int8.onnx
@@ -112,8 +112,9 @@ missing in the project and the board copy exists:
 
 Otherwise supply the model yourself at the project path shown above. The
 scripts expect COCO128 images in `datasets/coco128/images/train2017`. The run
-scripts default to automatic backend selection, full detection, one warm-up
-and one measured iteration per image, and a timestamped output directory.
+scripts default to automatic backend selection, full detection, five warm-up
+and ten measured iterations per image, one thread, and a timestamped output
+directory. Windows and Linux use the same defaults.
 
 ## 3. Requirements and dependencies
 
@@ -211,9 +212,9 @@ Run the executable with `--help` to display the current option list.
 | `--list-backends`, `--system-info`, `--check-dependencies` | Diagnostics | Off |
 | `--verbose` | Enable verbose logging | Off |
 
-Use the scripts' small counts initially: the application's 500 iterations are
-repeated for **every** image. Choose a tensor type, layout and quantization
-matching the model; options alone do not establish correctness.
+The scripts default to five warm-ups and ten measured iterations per image.
+Iterations are repeated for **every** image. Choose a tensor type, layout and
+quantization matching the model; options alone do not establish correctness.
 
 ## 5. Implementation
 

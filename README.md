@@ -92,8 +92,9 @@ library; otherwise use a compatible runtime build.
 
 ## Results and options
 
-The run scripts use Release builds, perform one warm-up and one full detector
-iteration per image, and create a timestamped directory under `results`.
+The run scripts use Release builds, perform five warm-up inferences and ten
+measured inferences per image, and create a timestamped directory under `results`.
+The Windows and Linux scripts use the same defaults and single-thread setting.
 Automatic mode runs the compiled CPU backend and, when available, the STAI NPU
 backend. It checks outputs against the CPU on the dataset, stopping validation
 at the first mismatch. A mismatch returns exit code 7 **after** writing results;
@@ -147,7 +148,30 @@ already exists, inspect it rather than relying on setup to overwrite it. The
 application scans only the specified image directory, not subdirectories.
 Automatic NPU selection looks for
 `ssd_mobilenet_v2_fpnlite_10_256_int8_per_tensor.nb` alongside the ONNX model.
-Use `--npu-model` on Linux or `-NpuModel` on Windows to supply another path.
+On the STM32MP2, `scripts/setup.sh` copies that NBG file from the standard
+X-LINUX-AI model directory when it is present. If it is stored elsewhere, use
+`--npu-model /path/to/model.nb` (or `-NpuModel` in PowerShell). When selecting
+`--backend stai-npu` directly, `--npu-model` overrides `--model`; otherwise
+`--model` is treated as the NBG path.
+
+### Compare result files from different machines
+
+Copy the resulting `benchmark.json` files from each machine into one folder,
+then run the comparison utility (Python 3, no third-party packages required):
+
+```sh
+python3 scripts/compare-results.py \
+  results/stm32-cpu/benchmark.json \
+  results/stm32-npu/benchmark.json \
+  results/windows-cpu/benchmark.json \
+  --output results/comparison.md
+```
+
+The report includes latency, FPS, relative speed and configuration warnings.
+A speed ratio is descriptive, not proof of equivalent model accuracy. In
+particular, the current ONNX and NBG files failed numerical output validation
+on the recorded STM32MP2 run; resolve that before treating CPU-vs-NPU ratios as
+an apples-to-apples model benchmark.
 
 ## Dependency details and troubleshooting
 
@@ -191,5 +215,5 @@ Use `--npu-model` on Linux or `-NpuModel` on Windows to supply another path.
 - GPU/NPU utilization is unavailable. CPU utilization is the average for the
   whole process during a run, with 100% representing one busy core. Peak RAM is
   process-wide and may include all initialized backends.
-- Default application warm-up and iteration counts are 50 and 500; iterations
-  are repeated for **each** image. Start with the short script smoke test.
+- Default warm-up and iteration counts are 5 and 10; iterations are repeated
+  for **each** image. For a quick smoke test, explicitly use 1 and 1.

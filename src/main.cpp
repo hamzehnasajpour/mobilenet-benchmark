@@ -31,8 +31,8 @@ struct CliOptions {
     std::string dataset = "./images";
     std::string output = "./results";
     std::string mode = "full";
-    std::size_t warmup = 50;
-    std::size_t iterations = 500;
+    std::size_t warmup = 5;
+    std::size_t iterations = 10;
     std::size_t threads = 1;
     std::string input_type = "uint8";
     std::string layout = "nhwc";
@@ -404,7 +404,8 @@ int main(int argc, char** argv) {
     } else if (options.backend == "onnx-cpu") {
         jobs.push_back({"onnx-cpu", options.model, std::make_unique<edge_ai::OnnxRuntimeBackend>()});
     } else if (options.backend == "stai-npu") {
-        jobs.push_back({"stai-npu", options.model, std::make_unique<edge_ai::StaiMpuBackend>()});
+        const std::string stai_model = options.npu_model.empty() ? options.model : options.npu_model;
+        jobs.push_back({"stai-npu", stai_model, std::make_unique<edge_ai::StaiMpuBackend>()});
     } else {
         std::cerr << "Error: unsupported backend: " << options.backend << "\n";
         return 2;

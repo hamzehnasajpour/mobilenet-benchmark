@@ -107,6 +107,17 @@ if [ ! -f "$model" ]; then
     fi
 fi
 
+# Keep the board's compiled STAI artifact beside the ONNX reference model so
+# --backend auto can discover both without hard-coded board paths.
+npu_model="$root/models/ssd_mobilenet_v2/ssd_mobilenet_v2_fpnlite_10_256_int8_per_tensor.nb"
+board_npu_model=/usr/local/x-linux-ai/object-detection/models/coco_ssd_mobilenet/ssd_mobilenet_v2_fpnlite_10_256_int8_per_tensor.nb
+if [ ! -f "$npu_model" ] && [ -f "$board_npu_model" ]; then
+    cp -- "$board_npu_model" "$npu_model"
+fi
+if [ ! -f "$npu_model" ]; then
+    echo "STAI NBG model not found at $npu_model; CPU benchmark will still be available." >&2
+fi
+
 dataset="$root/datasets/coco128/images/train2017"
 if [ ! -d "$dataset" ]; then
     if [ -e "$root/datasets/coco128" ]; then

@@ -1,6 +1,6 @@
 param(
-    [ValidateRange(0, 1000000)][int]$Warmup = 1,
-    [ValidateRange(1, 1000000)][int]$Iterations = 1,
+    [ValidateRange(0, 1000000)][int]$Warmup = 5,
+    [ValidateRange(1, 1000000)][int]$Iterations = 10,
     [string]$Model = "",
     [string]$Dataset = "",
     [string]$Output = "",

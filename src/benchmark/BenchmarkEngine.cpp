@@ -136,12 +136,16 @@ BenchmarkResult BenchmarkEngine::run(
 
             if (full_pipeline) {
                 const auto post_start = std::chrono::steady_clock::now();
+                std::vector<Detection> detections;
                 if (!postprocess_ssd(inference.outputs, config_.confidence_threshold,
-                                     config_.iou_threshold, image_result.detections, error)) {
+                                     config_.iou_threshold, detections, error)) {
                     log(LogLevel::Error, "SSD postprocessing failed: " + error);
                     result.per_image.push_back(image_result);
                     return result;
                 }
+                // Store one representative detection set per image, not one copy
+                // per measured iteration.
+                if (i == 0) image_result.detections = std::move(detections);
                 const auto post_end = std::chrono::steady_clock::now();
                 const double post_ms =
                     std::chrono::duration<double, std::milli>(post_end - post_start).count();
