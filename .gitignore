@@ -1,0 +1,33 @@
+# Ignore top-level files and directories unless explicitly allowed.
+/*
+!/.gitignore
+!/.gitattributes
+!/CMakeLists.txt
+!/README.md
+!/PROJECT_GUIDE.md
+!/benchmark-records/
+!/cmake/
+!/include/
+!/src/
+!/tests/
+!/scripts/
+
+# Ignore generated files even inside allowed directories.
+build*/
+CMakeFiles/
+CMakeCache.txt
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.pdb
+*.ilk
+*.log
+*.zip
+*.tgz
+*.tar.gz
